@@ -1,0 +1,36 @@
+# Archivos intermedios de compilacion
+bin/obj/
+bin/objmt/
+*.obj
+*.pdb
+*.ilk
+
+# Herramientas de desarrollo compiladas (el codigo esta en tools/)
+bin/probe.exe
+bin/gallery.exe
+bin/cortar_audio.exe
+bin/*_mt.exe
+
+# Datos personales de cada jugador (configuracion y progreso)
+settings.cfg
+progreso.dat
+bin/settings.cfg
+bin/progreso.dat
+
+# Salidas de pruebas
+/sonidos/
+bin/sonidos/
+bin/assets/
+bin/t_*.png
+*.png.tmp
+medicion*.txt
+perf_*.txt
+gallery.png
+
+# Descargas originales (zips de los modelos, audio original)
+_dl/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.vs/
