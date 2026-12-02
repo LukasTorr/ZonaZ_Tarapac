@@ -75,7 +75,7 @@ incluidos los gráficos integrados). No hace falta instalar nada: las librerías
 | Perspectiva | Cámara en primera persona con FOV configurable y zoom al apuntar; proyección mundo → pantalla |
 | Movimiento rotacional | Caída de enemigos como barra rígida `α = (3g/2L)·sin θ`, retroceso como resorte amortiguado, animación por piezas |
 | Tiro parabólico | Granadas con trayectoria predicha; el jefe resuelve el ángulo de lanzamiento para alcanzarte |
-| Sonido 3D | Atenuación por distancia y paneo izquierda/derecha según la dirección de la cámara |
+| Sonido 3D | Cada tipo de mutante tiene su propio sonido, que sale de su posición: atenuación por distancia y paneo izquierda/derecha según la cámara |
 
 ## Compilar desde el código
 
@@ -113,5 +113,6 @@ Opciones de línea de comandos útiles para el desarrollo:
 - **Modelos 3D:** [Kenney](https://www.kenney.nl) — Graveyard Kit, Blaster Kit, Survival Kit y Retro Urban Kit (CC0, dominio público). Licencias en cada carpeta de `assets/`.
 - **Fuentes:** Bebas Neue y Roboto Condensed (SIL Open Font License, `assets/fonts/OFL.txt`).
 - **Biblioteca:** raylib 5.5 de Ramon Santamaria (licencia zlib, `libs/raylib-5.5_win64_msvc16/LICENSE`).
-- **Gemidos de zombie:** recortados de "Efectos de sonido terroríficos - ZOMBIES" del canal SONIVERSO (uso académico).
+- **Gemidos de zombie (Caminante y Tanque):** recortados de "Efectos de sonido terroríficos - ZOMBIES" del canal SONIVERSO (uso académico).
+- **Sonidos del Corredor, el Ánima y El Capataz:** archivos de audio aportados por el equipo, recortados para el juego (uso académico).
 - **Resto de los sonidos, texturas, logo e iluminación:** generados por código en este proyecto.

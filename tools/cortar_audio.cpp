@@ -4,9 +4,11 @@
 #include <cstdio>
 #include <cmath>
 #include <vector>
+#include <cstdlib>
 
 int main(int argc, char** argv) {
-    if (argc < 4) { printf("uso: cortar_audio entrada carpeta prefijo\n"); return 1; }
+    if (argc < 4) { printf("uso: cortar_audio entrada carpeta prefijo [min_ventanas=25] [silencio_ventanas=12]\n"); return 1; }
+    int minWin = argc > 4 ? atoi(argv[4]) : 25, gapWin = argc > 5 ? atoi(argv[5]) : 12;   // ventanas de 20 ms
     SetTraceLogLevel(LOG_WARNING);
     Wave w = LoadWave(argv[1]);
     if (w.frameCount == 0) { printf("no se pudo cargar\n"); return 1; }
@@ -35,16 +37,16 @@ int main(int argc, char** argv) {
     int st = -1, quiet = 0;
     for (int i = 0; i < (int)rms.size(); i++) {
         if (rms[i] > th) { if (st < 0) st = i; quiet = 0; }
-        else if (st >= 0 && ++quiet > 12) { seg.push_back({st, i - quiet}); st = -1; quiet = 0; }   // 240 ms de silencio
+        else if (st >= 0 && ++quiet > gapWin) { seg.push_back({st, i - quiet}); st = -1; quiet = 0; }   // 240 ms de silencio
     }
     if (st >= 0) seg.push_back({st, (int)rms.size() - 1});
     // partir segmentos largos en trozos de ~2.2 s, descartar los muy cortos
     std::vector<std::pair<int, int>> out;
     for (auto p : seg) {
         int len = p.second - p.first + 1;
-        if (len < 25) continue;   // < 0.5 s
+        if (len < minWin) continue;
         while (len > 150) { out.push_back({p.first, p.first + 109}); p.first += 110; len = p.second - p.first + 1; }
-        if (len >= 25) out.push_back(p);
+        if (len >= minWin) out.push_back(p);
     }
     int idx = 0;
     for (auto p : out) {

@@ -588,7 +588,7 @@ static void DrawHUD() {
         DrawTextC(A.fontBody, G.msg.small.c_str(), sw / 2.0f, sh * 0.26f + (G.msg.big.empty() ? 0 : 84 * s), 26 * s, ColorAlpha(WHITE, a));
     }
     if (G.showPhysics) DrawPhysicsPanel(s);
-    if (gPractice) DrawTextL(A.fontTitle, "MODO PRUEBA", 16 * s, 10 * s, 28 * s, ColorAlpha(Color{120, 190, 255, 255}, 0.85f), 2);
+    if (gPractice && gTestFrames < 0) DrawTextL(A.fontTitle, "MODO PRUEBA", 16 * s, 10 * s, 28 * s, ColorAlpha(Color{120, 190, 255, 255}, 0.85f), 2);
 }
 
 // =====================================================================
@@ -1539,7 +1539,7 @@ void GameSetTest(int level, int frames, float yawDeg, int mode, const char* out)
     NewGame(level, true);   // las pruebas no tocan el progreso guardado
     G.state = GS_PLAY;
     G.player.yaw = yawDeg * DEG2RAD;
-    if (mode == 1 || mode == 2) {
+    if (mode == 1 || mode == 2 || mode == 20) {
         // enemigos de muestra frente al jugador
         Vector3 f = {sinf(G.player.yaw), 0, cosf(G.player.yaw)};
         Vector3 r = {-f.z, 0, f.x};
@@ -1556,7 +1556,7 @@ void GameSetTest(int level, int frames, float yawDeg, int mode, const char* out)
         }
         G.phaseTimer = 999;
     }
-    if (mode == 3) G.showPhysics = true;
+    if (mode == 3 || mode == 20) G.showPhysics = true;   // 20 = enemigos + panel de fisica
     if (mode == 11 || mode == 12) {   // tienda
         G.state = GS_SHOP;
         gShopTab = mode == 11 ? 0 : 1;
@@ -1567,13 +1567,20 @@ void GameSetTest(int level, int frames, float yawDeg, int mode, const char* out)
     if (mode == 13) G.player.crouchToggle = true;
     if (mode == 14) {   // frente a la caja de suministros, con dano y municion gastada
         Vector3 sp = G.level.supplyPos;
-        G.player.pos = {sp.x, 0, sp.z + (sp.z < 0 ? 2.4f : -2.4f)};
+        G.player.pos = {sp.x, 0, sp.z + (sp.z < 0 ? 3.4f : -3.4f)};
         G.player.yaw = sp.z < 0 ? PI : 0;
-        G.player.pitch = -0.25f;
+        G.player.pitch = -0.12f;
         G.player.health = 60;
         G.player.weapons[W_PISTOL].reserve = 10;
     }
     if (mode == 15) G.state = GS_CONTROLS;
+    if (mode == 21) {   // primer plano de El Capataz
+        Vector3 f = {sinf(G.player.yaw), 0, cosf(G.player.yaw)};
+        SpawnEnemy(E_BOSS, Vector3Add(G.player.pos, Vector3Scale(f, 10.0f)), 1, 0.01f);
+        G.enemies.back().state = EN_CHASE;
+        G.enemies.back().pos.y = 0;
+        G.phaseTimer = 999;
+    }
 }
 
 void GameInit() {

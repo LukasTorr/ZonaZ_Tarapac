@@ -202,7 +202,7 @@ void UpdateEnemies(float dt) {
                 e.state = EN_CHASE;
                 if (e.type != E_GHOST) e.pos.y = 0;
                 if (e.type == E_BOSS) {
-                    PlayEnemyVoice(i, true, 1.0f, 0.8f);
+                    PlayEnemyVoice(i, true, 1.0f, 1.0f);
                     ApplyCameraShake(0.8f);
                 }
             }
@@ -323,7 +323,7 @@ void UpdateEnemies(float dt) {
         if (e.type == E_BOSS) {
             if (e.phase == 1 && e.hp < e.maxHp * 0.5f) {
                 e.phase = 2;
-                PlayEnemyVoice(i, true, 1.0f, 0.65f);
+                PlayEnemyVoice(i, true, 1.0f, 0.88f);
                 ApplyCameraShake(1.0f);
                 ShowMessage("¡EL CAPATAZ SE ENFURECE!", "Fase 2: lanza rocas mas rapido", Color{255, 90, 70, 255}, 3.0f);
             }
@@ -351,8 +351,9 @@ void UpdateEnemies(float dt) {
             e.groanTimer = Frand(4.0f, 9.0f);
             if (dist < 38 && gGroanCooldown <= 0) {
                 gGroanCooldown = 0.7f;
-                float pitch = e.type == E_RUNNER ? 1.1f : e.type == E_TANK ? 0.85f : e.type == E_GHOST ? 1.25f : e.type == E_BOSS ? 0.7f : 1.0f;
-                PlayEnemyVoice(i, false, 0.85f, pitch * Frand(0.95f, 1.05f));   // sale desde el zombie
+                // cada tipo tiene sus propios clips; el Tanque usa los del zombie mas graves
+                float pitch = e.type == E_TANK ? 0.75f : 1.0f;
+                PlayEnemyVoice(i, false, 0.85f, pitch * Frand(0.95f, 1.05f));   // sale desde el mutante
             }
         }
     }

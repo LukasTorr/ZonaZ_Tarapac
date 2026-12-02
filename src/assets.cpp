@@ -393,10 +393,26 @@ static void LoadSounds() {
         UnloadSound(A.sGroan[i]);
         A.sGroan[i] = s;
     }
-    if (FileExists("assets/sonidos/zombie_04.wav")) {   // el rugido del jefe: un gemido largo, mas grave al reproducirlo
-        Sound s = LoadSound("assets/sonidos/zombie_04.wav");
-        if (IsSoundValid(s)) { UnloadSound(A.sBossRoar); A.sBossRoar = s; }
+    // Voces de cada tipo de mutante (assets/sonidos/<prefijo>_NN.wav). El Caminante y el
+    // Tanque usan los gemidos de zombie (el Tanque, mas graves al reproducirlos). Si un tipo
+    // no tiene archivos, usa tambien los gemidos de zombie.
+    const char* prefix[5] = {nullptr, "corredor", nullptr, "anima", "jefe"};
+    for (int t = 0; t < 5; t++) {
+        A.nVoice[t] = 0;
+        if (prefix[t]) {
+            for (int i = 0; i < 6; i++) {
+                const char* path = TextFormat("assets/sonidos/%s_%02d.wav", prefix[t], i);
+                if (!FileExists(path)) continue;
+                Sound s = LoadSound(path);
+                if (IsSoundValid(s)) A.sVoice[t][A.nVoice[t]++] = s;
+            }
+        }
+        if (A.nVoice[t] == 0) {
+            for (int i = 0; i < 6; i++) A.sVoice[t][i] = A.sGroan[i];
+            A.nVoice[t] = 6;
+        }
     }
+    A.sBossRoar = A.sVoice[4][0];   // el rugido del jefe es su primer clip
 }
 
 // =====================================================================

@@ -80,6 +80,9 @@ struct Assets {
     Sound sPistol[4], sShotgun[3], sRifle[5], sSniper[2];
     Sound sReload, sEmpty, sHit[3], sHeadshot, sKill, sGroan[6], sHurt, sExplosion[2], sBuy, sDeny;
     Sound sWaveStart, sWaveEnd, sStep[4], sThrow, sBounce[3], sBossRoar, sSwitch, sWind, sRockImpact[2];
+    // Voces por tipo de mutante: [0]=Caminante [1]=Corredor [2]=Tanque [3]=Anima [4]=El Capataz
+    Sound sVoice[5][6];
+    int   nVoice[5];
 };
 extern Assets A;
 

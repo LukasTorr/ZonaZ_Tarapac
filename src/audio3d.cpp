@@ -49,28 +49,36 @@ void PlaySfxAt(Sound* pool, int count, Vector3 pos, float vol, float pitch, floa
 // ---------------------------------------------------------------------
 //  Voces de enemigos: copias (alias) de cada gemido que siguen al zombie
 // ---------------------------------------------------------------------
-struct Voice { Sound s; int clip; int owner; float base; };
+// Cada tipo de mutante tiene sus propios clips (A.sVoice[tipo]); de cada clip hay
+// varias copias para que varios mutantes del mismo tipo puedan sonar a la vez.
+struct Voice { Sound s; int type; int clip; int owner; float base; };
 constexpr int ALIASES_PER_CLIP = 3;
 static std::vector<Voice> gVoices;
 
 void InitVoices() {
     gVoices.clear();
-    for (int c = 0; c < 6; c++)
-        for (int k = 0; k < ALIASES_PER_CLIP; k++) gVoices.push_back({LoadSoundAlias(A.sGroan[c]), c, -1, 0});
-    for (int k = 0; k < 2; k++) gVoices.push_back({LoadSoundAlias(A.sBossRoar), 6, -1, 0});   // clip 6 = rugido del jefe
+    for (int t = 0; t < E_TYPE_COUNT; t++)
+        for (int c = 0; c < A.nVoice[t]; c++)
+            for (int k = 0; k < ALIASES_PER_CLIP; k++) gVoices.push_back({LoadSoundAlias(A.sVoice[t][c]), t, c, -1, 0});
+    TraceLog(LOG_INFO, "VOCES: caminante=%d corredor=%d tanque=%d anima=%d jefe=%d clips (%d copias en total)",
+             A.nVoice[0], A.nVoice[1], A.nVoice[2], A.nVoice[3], A.nVoice[4], (int)gVoices.size());
 }
 
 static Vector3 VoicePos(const Enemy& e) {
     return Vector3Add(e.pos, {0, ENEMY_DEFS[e.type].scale * 0.6f, 0});   // la boca, aprox.
 }
 
+// roar = rugido del jefe (su primer clip); si no, un clip al azar del tipo del mutante
 bool PlayEnemyVoice(int enemyIndex, bool roar, float vol, float pitch) {
     if (enemyIndex < 0 || enemyIndex >= (int)G.enemies.size()) return false;
-    int first = roar ? 6 : GetRandomValue(0, 5);
-    for (int tries = 0; tries < 6; tries++) {
-        int clip = roar ? 6 : (first + tries) % 6;
+    int type = G.enemies[enemyIndex].type;
+    int n = A.nVoice[type];
+    if (n <= 0) return false;
+    int first = roar ? 0 : GetRandomValue(0, n - 1);
+    for (int tries = 0; tries < n; tries++) {
+        int clip = (first + tries) % n;
         for (auto& v : gVoices) {
-            if (v.clip != clip || IsSoundPlaying(v.s)) continue;
+            if (v.type != type || v.clip != clip || IsSoundPlaying(v.s)) continue;
             float att, pan;
             Spatial(VoicePos(G.enemies[enemyIndex]), 45.0f, &att, &pan);
             v.owner = enemyIndex;
@@ -81,7 +89,6 @@ bool PlayEnemyVoice(int enemyIndex, bool roar, float vol, float pitch) {
             PlaySound(v.s);
             return true;
         }
-        if (roar) break;
     }
     return false;
 }
